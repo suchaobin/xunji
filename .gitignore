@@ -1,0 +1,35 @@
+# Build products
+/target/
+/xunji.html
+/view-trace.tsv
+*.exe
+*.dll
+*.pdb
+*.wasm
+*.zip
+*.log
+__pycache__/
+*.pyc
+
+# Local settings and privately held reference material
+/.idea/
+/.vscode/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+/res/atlas/
+/local/
+/screenshots/
+*.png
+*.webp
+*.jpeg
+*.jpg
+*.bmp
+*.gif
+*.bin
+!/src/vision/digits.bin
+*.onnx
+!/res/ocr/detect.onnx
+!/res/ocr/recognize.onnx
