@@ -28,6 +28,10 @@ __pycache__/
 *.jpg
 *.bmp
 *.gif
+!/docs/preview/coordinates.png
+!/docs/preview/float.png
+!/docs/preview/chess.png
+!/docs/preview/quiz.png
 *.bin
 !/src/vision/digits.bin
 *.onnx

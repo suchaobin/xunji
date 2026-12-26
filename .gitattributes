@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.bin -text
+*.onnx -text
+*.tsv text eol=lf
+/res/ocr/characters.txt -text

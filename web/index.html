@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>寻迹 · 梦幻西游离线手记</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='24' fill='%23133945'/%3E%3Ccircle cx='24' cy='24' r='17' fill='none' stroke='%239fdfc6' stroke-width='2'/%3E%3Cpath d='M16 34L28 14L32 30' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='28' cy='14' r='4' fill='%23f4c574'/%3E%3C/svg%3E">
+<style>
+:root{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;background:#f0f3f1;color:#173539;--focus:#cc7105;--field:#fbfdfc;--muted:#4e6567;color-scheme:light}
+:root.night{--focus:#ffd378;--field:#12252b;--muted:#b1c9cb;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-block-size:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#wrap{position:relative;margin:0 auto;overflow:clip}
+#sheet{position:absolute;left:0;top:0;transform-origin:0 0;isolation:isolate}
+#lines,#labels,#actions{position:absolute;inset:0;width:100%;height:100%}
+#lines,#labels{pointer-events:none}
+#pointAt{position:absolute;pointer-events:none;background:#116858;color:white;text-align:center;font-size:14px;font-weight:bold;border-radius:6px;font-variant-numeric:tabular-nums}
+.label{position:absolute;display:flex;align-items:center;line-height:1.15;white-space:nowrap;transform-origin:left center}
+#actions>*{position:absolute;border:0;appearance:none;-webkit-appearance:none;color:inherit;background:transparent;outline-offset:-2px;border-radius:7px}
+#actions>button{padding:0;cursor:pointer;touch-action:manipulation;transition:background-color .12s ease,box-shadow .12s ease}
+#actions>button[data-kind="2"]{border-radius:0}
+#actions>button:disabled{cursor:default}
+#actions>input{font:17px/1.35 "Microsoft YaHei UI","PingFang SC",sans-serif;display:block;min-width:0;background:var(--field);padding:0 10px;caret-color:currentColor;border-radius:6px}
+#actions>input::placeholder{color:var(--muted);opacity:1}
+#actions>*:focus-visible,#actions>input:focus {outline:3px solid var(--focus)}
+@media (hover:hover){
+ #actions>button:not(:disabled):hover{background:rgba(96,173,147,.14);box-shadow:inset 0 0 0 1px rgba(60,150,130,.42)}
+}
+#actions>button:not(:disabled):active{background:rgba(53,144,121,.22)}
+@media(prefers-reduced-motion:reduce){#actions>button{transition:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#failure{margin:16vh auto;padding:24px;max-width:30em;line-height:1.7}
+#failure[hidden]{display:none}
+#pick{padding:0;border:1px solid #78948f;border-radius:18px;color:inherit;background:var(--field);width:min(488px,96vw);max-width:96vw;max-height:96dvh;box-shadow:0 20px 60px #06253240}
+#pick::backdrop{background:#081f28aa}
+#pick.wide{width:max-content;min-width:min(490px,96vw)}
+#pick header{background:#133945;color:#f4faf7;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#pick h2{margin:0;font-size:19px;line-height:1.5}
+#pick p{line-height:1.7;color:var(--muted);margin:0 0 15px;font-size:14px}
+#pick button{font-weight:600;font-family:inherit;font-size:15px;cursor:pointer;border:1px solid #809d95;background:var(--field);color:inherit;padding:11px 16px;border-radius:9px;min-height:43px}
+#pick #cancelArea{background:#214b55;color:#ebfaf7;padding:5px 15px;border-color:#84b1ad}
+#pick .solid{color:white;background:#116858;border-color:#116858}
+#pick button:disabled{opacity:.55;cursor:default}
+#pick button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#choose{padding:21px}
+#choose button{display:block;width:100%;margin-top:12px}
+#choose button[hidden],#pick [hidden]{display:none!important}
+#choose #pickerHint{margin:14px 0 0;color:var(--muted);font-size:13px}
+#choose #pickerError{margin:10px 0 0;font-weight:600;color:#b5462f}
+.night #choose #pickerError{color:#ffb2a8}
+#stage{padding:14px 16px 16px;text-align:left}
+#stage p{margin:0 0 10px}
+#previewScroll{background:#071e26;overflow:auto;max-width:calc(96vw - 36px);max-height:calc(96dvh - 238px);min-height:92px;border-radius:9px}
+#previewArea{position:relative;margin:0 auto;overflow:hidden;cursor:crosshair;user-select:none;touch-action:none}
+#previewArea canvas{display:block;width:100%;height:100%}
+#selection{position:absolute;pointer-events:none;box-sizing:border-box;box-shadow:0 0 0 8000px rgb(0 18 22 / 55%);outline:2px solid #f8d381;outline-offset:-1px}
+#selection.valid{outline-color:#76f7c7}
+#stage footer{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#areaInfo{font-size:14px;color:var(--muted);min-width:120px;flex:1}
+@media(max-width:470px){#pick header{padding:12px}#stage{padding:12px}#areaInfo{flex-basis:100%}#pick button{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div id="failure" role="alert">正在打开离线手记。若页面未显示，请将文件保存到本机，用支持 WebAssembly 的浏览器直接打开。聊天软件的文件预览可能禁用脚本。</div>
+<main id="wrap" aria-label="寻迹离线手记">
+  <article id="sheet">
+    <svg id="lines" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <div id="actions" role="group" aria-label="操作"></div>
+    <div id="pointAt" aria-hidden="true" hidden></div>
+  </article>
+</main>
+<div id="status" role="status" class="sr" aria-live="polite" aria-atomic="true"></div>
+<dialog id="pick" aria-labelledby="pickTitle">
+  <header><h2 id="pickTitle">选择画面来源</h2><button id="cancelArea">取消</button></header>
+  <section id="choose">
+    <p id="sourceMessage">建议只共享需要的窗口。浏览器会提供所选画面供预览，框选后只分析框内内容，不采集声音、不存图、不上传。</p>
+    <button class="solid" id="shareWindow">选择共享窗口</button>
+    <button id="localImage">打开本地截图</button>
+    <input type="file" id="imageFile" hidden accept="image/png,image/jpeg,image/webp,image/bmp">
+    <p id="pickerHint"></p><p id="pickerError" role="alert"></p>
+  </section>
+  <section id="stage" hidden>
+    <p id="areaHelp"></p>
+    <div id="previewScroll"><div id="previewArea"><canvas id="preview"></canvas><div id="selection" hidden></div></div></div>
+    <footer><span id="areaInfo" role="status">在上方拖出选框</span><button id="allMap" hidden>选整张</button><button id="stretch">原始大小</button><button id="confirmArea" class="solid" disabled>确认选区</button></footer>
+  </section>
+</dialog>
+<script>__SCRIPT__</script>
+</body>
+</html>
